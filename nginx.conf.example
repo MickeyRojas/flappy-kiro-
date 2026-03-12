@@ -1,0 +1,57 @@
+# Flappy Kiro - Nginx Security Headers Configuration Example
+# SECURITY-04 Compliance
+# 
+# Copy this configuration to your nginx.conf or site configuration file
+# Customize paths and domain name as needed
+
+server {
+    listen 443 ssl http2;
+    server_name example.com;  # Change to your domain
+    
+    # SSL Certificate paths (customize for your setup)
+    ssl_certificate /path/to/cert.pem;
+    ssl_certificate_key /path/to/key.pem;
+    
+    # Document root
+    root /var/www/flappy-kiro;  # Change to your path
+    index index.html;
+    
+    # Security Headers (SECURITY-04)
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    
+    # MIME Types
+    types {
+        text/html html;
+        application/javascript js;
+        text/css css;
+        image/png png;
+        audio/wav wav;
+    }
+    
+    # Caching
+    location ~* \.(js|css)$ {
+        expires 1w;
+        add_header Cache-Control "public, immutable";
+    }
+    
+    location ~* \.(png|wav)$ {
+        expires 1M;
+        add_header Cache-Control "public, immutable";
+    }
+    
+    location = /index.html {
+        expires 0;
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
+}
+
+# HTTP to HTTPS redirect
+server {
+    listen 80;
+    server_name example.com;  # Change to your domain
+    return 301 https://$server_name$request_uri;
+}
